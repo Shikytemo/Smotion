@@ -1,7 +1,7 @@
-/* Open Motion Effect Browser & Direct Color Picker Update (2026-12-05) PWA service worker.
+/* Smotion PWA service worker (2026-12-09).
    Network-first navigation keeps GitHub deployments fresh while retaining an
    offline shell. User-imported Blob/File media is never cached here. */
-const CACHE_NAME = 'open-motion-pwa-20261207-about-credits';
+const CACHE_NAME = 'smotion-pwa-20261209-ui-fix';
 const SHELL = [
   './',
   './manifest.webmanifest',
@@ -18,14 +18,14 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(SHELL))
-      .catch(error => console.warn('[Open Motion PWA] shell pre-cache skipped:', error))
+      .catch(error => console.warn('[Smotion PWA] shell pre-cache skipped:', error))
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter(name => name.startsWith('open-motion-pwa-') && name !== CACHE_NAME)
+    await Promise.all(names.filter(name => (name.startsWith('open-motion-pwa-') || name.startsWith('smotion-pwa-')) && name !== CACHE_NAME)
       .map(name => caches.delete(name)));
     await self.clients.claim();
   })());

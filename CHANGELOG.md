@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-09 — Perbaikan UI & Fungsi Editor
+
+- **Layout editor:** desktop kini memakai timeline lebar penuh di bawah, kanvas di kiri, dan Inspector di kanan. Topbar dan toolbar jadi satu baris yang bisa digeser di mobile. Kartu Inspector menjadi tab ringkas sehingga slider langsung terlihat. Bottom sheet mobile diperbesar (peek 250 px).
+- **Timeline:** lane keyframe dipindah ke dalam area timeline sehingga sejajar dengan ruler dan ikut scroll. Lane bertambah (Posisi X/Y, Rotasi) dan hanya menampilkan diamond pada properti yang benar-benar berubah. Tombol baru: naik/turun layer, sembunyikan klip, tampil/sembunyi lane.
+- **Keyframe:** slider Transform dan seret di kanvas kini menulis ke keyframe di posisi playhead jika klip sudah punya keyframe (sebelumnya nilai tertimpa keyframe dan terasa tidak berfungsi). Daftar keyframe menampilkan posisi dan rotasi, dan opacity 0% tidak lagi tampil sebagai 100%.
+- **Main Camera:** posisi, skala, dan rotasi kamera kini benar-benar memengaruhi render dan seleksi di kanvas.
+- **Kanvas:** klik klip di kanvas untuk memilihnya. Teks kini ikut efek/filter dan mendukung border (stroke), pilihan font, dan teks multibaris dengan latar yang benar. Efek Vignette sekarang bekerja. Media yang hilang ditampilkan sebagai placeholder dan bisa ditautkan ulang.
+- **Ekspor:** kotak seleksi dan bingkai Main Camera tidak lagi ikut ke video, GIF, PNG, dan JPG. Audio tidak lagi senyap setelah ekspor pertama (AudioContext dipakai ulang).
+- **Pengaturan proyek:** pilihan rasio/latar/FPS menampilkan status aktif. Latar kanvas kini benar-benar mengubah klip latar. Pergantian rasio mempertahankan resolusi, dan resolusi proyek baru dihitung dari sisi pendek (1080p 16:9 = 1920×1080, 9:16 = 1080×1920).
+- **Beranda & penyimpanan:** proyek tersimpan otomatis di perangkat (localStorage), lengkap dengan thumbnail asli, dan bisa dihapus dari kartu. Menu Elemen/Template/Proyek dan pencarian kini berfungsi, termasuk pesan "tidak ada hasil".
+- **Pintasan:** S = split, Ctrl+D = duplikat, panah kiri/kanan = geser 1 frame (Shift = 1 detik), Esc = tutup dialog.
+- **PWA:** service worker kini benar-benar didaftarkan; cache diperbarui.
+- **Performa:** kanvas tidak digambar ulang saat editor tertutup.
+
 ## 2026-12-07 — Interface Localization
 
 - Update core labels across the 14 supported languages, including mobile navigation, link and QR import, project settings, export, and credits.
