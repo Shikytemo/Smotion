@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Open Motion",
-  "short_name": "Open Motion",
-  "description": "Open Motion — motion graphics dan video editor berbasis web.",
+  "name": "Smotion",
+  "short_name": "Smotion",
+  "description": "Smotion — Editor Video di Browser dengan timeline multi-layer, keyframe, kurva easing, vector path, transform 3D, filter dan efek.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,8 +11,8 @@
     "standalone"
   ],
   "orientation": "any",
-  "background_color": "#10121d",
-  "theme_color": "#10121d",
+  "background_color": "#232428",
+  "theme_color": "#5ce8b5",
   "prefer_related_applications": false,
   "categories": [
     "photo",
