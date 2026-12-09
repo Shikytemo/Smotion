@@ -1,4 +1,58 @@
+# Smotion batch 4 — tahap 2, bagian 2 (grup layer, workspace grup, kurva bezier per-keyframe, kebijakan timeline, clipboard layer, durasi otomatis, pintasan lengkap, easing keyframe efek)
+Elemen UI yang ditambahkan (semuanya dibuat lewat JS dengan komponen Smotion yang ada; markup/CSS statis di luar `<script>` identik dengan versi batch 3, diverifikasi dengan diff; tangkapan layar home identik desktop+mobile, editor mobile identik, editor desktop hanya berbeda di baris `.tl-tools` karena tombol baru):
+1. Tombol "▣ Grup" di `.tl-tools` (mini-btn, muncul saat multi-seleksi Shift+klik ≥1 klip) + dialog "Buat Grup" (`#groupModal`, `.modal`/`.dialog`) dengan pilihan mode Grup/Mask/Exclude dan nama grup; validasi kandidat gaya Open Motion (≥1 klip, ≥2 untuk mask/exclude, owner sama, bersebelahan, bukan kamera, bukan grup).
+2. Breadcrumb workspace grup `#groupCrumb` ("‹ Semua Layer") + tombol "Masuk Grup"/"Pisahkan" di `.tl-tools`; dblclick baris grup masuk workspace, Escape keluar.
+3. Tombol "⌨ Pintasan" di `.tl-tools` + modal bantuan pintasan (`#shortcutModal`, `.modal`/`.dialog`) berisi 20 aksi per kategori, klik aksi untuk remap (tangkap keydown berikutnya, peringatan konflik, reset ke bawaan).
+4. Select easing keyframe efek di kotak efek (aria-label "Easing keyframe efek"): "Ikuti easing klip" + semua easing batch 3; memakai `easeApply`/`easeSpecOf` yang sudah ada.
+5. Editor kurva di Keyframe & Curve kini menarget keyframe terpilih bila ada (keterangan "Keyframe @ …", opsi "Ikuti easing klip"); bila tidak, tetap menarget klip seperti sebelumnya.
+
+Fungsi:
+- **Grup layer (`omsGroups`):** klip tipe `group` + `groupId` pada anggota, `groupMode` group/mask/exclude; transform grup diwariskan di `draw()` (tentang pusat kanvas, koordinat anak dipertahankan); grup tersembunyi menyembunyikan anggota; mask/exclude lewat komposit offscreen Canvas 2D (anggota atas = matte); ungroup membakar transform grup ke anggota langsung + membekukan crop waktu; duplikat grup menyalin subtree dengan id baru; hapus grup menghapus subtree; split pada grup diblokir dengan toast; drag grup memindahkan anggota (start, waktu keyframe, marker grup).
+- **Workspace grup (`omsGroupWorkspace`):** `state.groupView`, timeline hanya menampilkan subtree grup, marker memakai ruang lingkup grup.
+- **Marker per-grup:** entri marker mendapat `groupId` opsional (dinormalisasi di sanitizer, ikut serialize/undo).
+- **Clipboard layer (`LayerActionClipboardService`):** `smCopyLayer`/`smPasteLayer`, tersimpan di localStorage `smotion_layer_clip_v1` (lintas proyek, bertahan setelah reload), salin subtree grup, id baru, tempel di-rebase ke playhead, nama + " salinan", media dihidrasi dari IndexedDB; Ctrl+C/V bila tidak ada keyframe terpilih (salin keyframe tetap prioritas bila ada).
+- **Durasi proyek otomatis (`ProjectDurationPolicy`):** `smDurationPolicy`/`smReconcileDuration` — kamera dan grup tidak memperpanjang durasi, `contentEnd` = akhir konten terakhir, dibulatkan ke ms, min 1/fps; dipanggil pada edit struktural saja.
+- **Pintasan (`omsKeyboardShortcuts`):** 20 aksi (13 Open Motion + 7 Smotion), peta tersimpan di localStorage `smotion_shortcuts_v1` dengan validasi saat load, modal bantuan + remap.
+- **Kebijakan timeline:** `smRulerPolicy` (step 58px, stride frame, wheel/pinch zoom, snap ke frame, dblclick ruler = fit ke konten), warna diamond per-properti + tumpukan satu frame, registry gesture transien (`smGestures`, Escape batal + `pointercancel`), `smKfRouter` (origin keyframe → panel kf/fx).
+- **Easing keyframe efek:** `efxValue` dan `draw()` kini memakai `kfEase` per-keyframe efek (aturan kunci kiri); `sanitizeClip` menormalisasi `efx.keyframes` dan field grup.
+- Perubahan perilaku lama (dicatat): Shift+Panah kini = 10 frame (dulu 1 detik); seek di ruler kini snap ke frame; klik diamond membuka panel inspector yang relevan; tombol Delete pada grup menghapus subtree.
+- Perbaikan bug yang ditemukan saat pengujian batch ini: `drawShapePath` memakai `ctx` global (render offscreen sempat salah target) — `drawClipOne` kini menyimpan/memulihkan `ctx`; transform grup sempat double-translate — kini diterapkan tentang pusat kanvas; `smBakeV` sempat memakai komposisi putar-lalu-skala — kini skala-lalu-putar.
+- Koreksi dari riset Task C (setelah zip pertama): editor kurva bezier sempat menjepit handle y ke [-0.3, 1.3] — kini [-1.5, 2.5] gaya Open Motion (`easeBezierRange`: grafik diskala ulang dari min/max y handle agar overshoot tetap terlihat di dalam viewBox). Dua temuan riset lain diperiksa dan tidak perlu perubahan: `smGroupChain`/`smGroupSubtree` sudah punya pelindung siklus (`seen`), dan drag diamond sudah punya slop 5px + pemisah klik-vs-drag (long-press 280ms ala OM tidak ditambahkan agar drag Playwright/mouse tetap bekerja).
+- Kompatibilitas: semua field baru opsional dan dinormalisasi di `sanitizeClip`/`smSanMarkers`; proyek lama tanpa field baru terbuka normal (diuji di konteks browser bersih dengan localStorage format lama, 11 klip).
+- Tes: `tests/stage2b_math.js` LULUS; `tests/stage2b_ui.py` 56/56; `tests/stage2a_math.js` LULUS; `tests/stage2a_ui.py` 39/39; UI regression vs batch 3 (lihat di atas); baseline: tes batch 4 gagal di batch 3 (tombol Grup/Pintasan tidak ada).
+- Cache PWA: `smotion-pwa-20261209-stage2b-v1`.
+
+# Smotion batch 3 — tahap 2, bagian 1 (easing library, marker timeline, multi-keyframe)
+Elemen UI yang ditambahkan (semuanya dibuat lewat JS dengan komponen Smotion yang ada; markup/CSS statis di luar `<script>` identik dengan versi sebelumnya, diverifikasi dengan diff dan tangkapan layar piksel):
+1. `#tcCur` (teks waktu di bawah kanvas): kini bisa diketuk = tambah/hapus marker di playhead, ditahan 0,5 dtk atau klik kanan = buka manajer marker. Hanya atribut `role/aria-*`, kursor, dan garis bawah berwarna saat ada marker.
+2. Pin marker di ruler (`.marker-pin`, tombol kecil berbentuk bendera, dibuat dengan gaya inline).
+3. Dialog "Marker Timeline" (`#markerModal`) memakai kelas `.modal`/`.dialog`/`.dialog-head`/`.dialog-body`/`.mini-btn`/`.pill-btn` yang sudah ada.
+4. Inspector > Keyframe & Curve: opsi easing Overshoot, Spring, Hold; kolom Spring (kekakuan/redaman/massa) saat Spring dipilih; baris Salin Kurva / Tempel Kurva / + Simpan Preset beserta chip preset; baris aksi multi-keyframe (Pilih semua, Salin, Tempel, Duplikat, Hapus terpilih, Easing terpilih). Memakai `.mini-btn`, `.chip`, `select`.
+5. Pintasan: `M` = toggle marker, `Ctrl+C`/`Ctrl+V` = salin/tempel keyframe terpilih.
+
+Fungsi:
+- **Easing library:** easing overshoot, spring (fisika pegas, parameter dibatasi), hold; easing per-keyframe (opsional, mengalahkan easing klip); salin/tempel kurva; preset kurva kustom (maks 24, disimpan di localStorage `smotion_ease_presets_v1`).
+- **Marker timeline:** marker proyek (`markers[]` opsional di proyek: id, t, name, color 0-3). Ikut undo/redo, autosave, IndexedDB, `.smotion.json`. Nama marker ditampilkan sebagai teks (bukan HTML).
+- **Multi-keyframe:** seleksi banyak (Shift/Ctrl + klik di diamond lane atau di daftar keyframe), geser banyak sekaligus dengan drag (snap ke frame, ditolak bila bentrok), salin/tempel di playhead, duplikat, hapus, terapkan easing ke yang terpilih.
+- Perubahan perilaku lama: tombol Delete menghapus keyframe terpilih lebih dulu; bila tidak ada keyframe terpilih, tetap menghapus klip seperti sebelumnya.
+- Kompatibilitas: semua field baru opsional dan dinormalisasi di `sanitizeClip`/`smSanMarkers`; proyek lama tanpa field baru terbuka normal (diuji di konteks browser bersih dengan localStorage format lama).
+- Cache PWA: `smotion-pwa-20261209-timeline-v1`.
+
+# Smotion batch 2 — tahap 1 (fondasi data)
+- Media (video/audio/gambar) kini disimpan di IndexedDB dan otomatis dipulihkan saat proyek dibuka kembali.
+- Proyek disimpan ke IndexedDB (localStorage tetap sebagai cadangan); migrasi otomatis, versi yang lebih baru menang.
+- Undo/redo dibatasi 80 langkah atau 8 MB, snapshot identik tidak ditumpuk.
+- Meminta penyimpanan permanen dari browser agar data tidak dibersihkan otomatis.
+- UI tidak berubah.
+
 # Changelog
+
+## 2026-12-09 — Porting batch 1: Efek piksel
+
+- **Efek baru:** Chroma Key (warna kunci + toleransi + despill), Mosaic, RGB Separation, dan Sharpen. Semuanya mendukung keyframe efek, aktif/nonaktif, Undo, dan tersimpan di proyek.
+- **Mesin efek piksel:** klip yang memakai efek ini dirender ke kanvas sementara, diproses lewat ImageData, lalu digabung kembali dengan opacity dan blend mode klip. Klip tanpa efek ini memakai jalur gambar yang sama seperti sebelumnya.
+- Implementasi ditulis sendiri untuk Smotion (bukan salinan kode Open Motion maupun definisi efek Alight Motion). Lihat `PORTING.md`.
+- Refresh cache PWA (`smotion-pwa-20261209-pixel-fx`).
 
 ## 2026-12-09 — Perbaikan UI & Fungsi Editor
 

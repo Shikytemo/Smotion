@@ -1,7 +1,7 @@
 /* Smotion PWA service worker (2026-12-09).
    Network-first navigation keeps GitHub deployments fresh while retaining an
    offline shell. User-imported Blob/File media is never cached here. */
-const CACHE_NAME = 'smotion-pwa-20261209-ui-fix';
+const CACHE_NAME = 'smotion-pwa-20261209-stage2b-v1';
 const SHELL = [
   './',
   './manifest.webmanifest',
